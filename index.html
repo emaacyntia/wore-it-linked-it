@@ -21,7 +21,7 @@
   <header class="wrap nav"><a class="brand" href="#top">wore it, <em>linked it</em></a><nav class="navlinks"><a href="#shop">shop the edit</a><a href="#about">about</a></nav></header>
   <main id="top" class="wrap">
     <section class="hero"><div><div class="eyebrow">selected good stuffs</div><h1>things we wore,<br><span>links we love.</span></h1><p>A personal edit of pieces we reach for on repeat. Browse the finds, save your favourites, and shop them through the links below.</p><a class="cta" href="#shop">Browse the catalog <span style="margin-left:10px">↗</span></a></div><div class="hero-art" aria-label="Fashion editorial image"></div></section>
-    <section id="shop"><div class="section-head"><h2>freshly dropped collection</h2><div class="tabs" id="tabs"><button class="tab active" data-cat="All">All</button><button class="tab" data-cat="Clothing">Clothing</button><button class="tab" data-cat="Beauty">Beauty</button><button class="tab" data-cat="Home">Home</button></div></div><p id="status" role="status">Loading collection…</p><div class="grid" id="grid"></div></section>
+    <section id="shop"><div class="section-head"><h2>freshly dropped collection</h2><div class="tabs" id="tabs"><button class="tab active" data-cat="All">All</button></div></div><p id="status" role="status">Loading collection…</p><div class="grid" id="grid"></div></section>
     <section id="about" style="padding:5px 0 70px;max-width:570px"><div class="eyebrow">why this page exists</div><h2 style="font-family:'Playfair Display',serif;font-size:31px;margin:10px 0">A little corner for good things.</h2><p style="color:var(--muted);line-height:1.65;font-size:14px">A curated collection of pieces, places, and everyday finds. browse the catalogue and open the links for checkout things!</p></section>
   </main><footer class="wrap footer"><b>wore it, linked it</b><span>a curated stuffs, for everyday lifestyle</span></footer>
 <script type="module">
@@ -56,6 +56,20 @@ document.querySelectorAll('.tab').forEach(button => button.addEventListener('cli
 }));
 try {
   items = await request('/rest/v1/links?select=name,category,image_url,product_url&order=created_at.desc');
+  const tabs = document.querySelector('#tabs');
+  const categories = [...new Set(items.map(item => item.category).filter(Boolean))];
+  for (const category of categories) {
+    const button = document.createElement('button');
+    button.className = 'tab';
+    button.dataset.cat = category;
+    button.textContent = category;
+    button.addEventListener('click', () => {
+      selected = category;
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
+      render();
+    });
+    tabs.append(button);
+  }
   render();
 } catch { status.textContent = 'Could not load the collection. Refresh to try again.'; }
 </script></body></html>
