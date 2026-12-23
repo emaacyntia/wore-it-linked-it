@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · wore it, linked it</title>
+<style>
+body{margin:2rem auto;padding:0 1rem;max-width:32rem;background:#512b2b;color:#fffaf0;font:1rem system-ui}
+a{color:#c6df62}form,label{display:grid;gap:.65rem}form{gap:1rem}.link-row{display:grid;gap:.5rem}.link-row input{width:100%}fieldset{margin:0}input,button,select{box-sizing:border-box;width:100%;border:0;border-radius:.65rem;padding:.8rem;font:inherit}button{background:#c6df62;color:#512b2b;font-weight:bold;cursor:pointer}button:disabled{opacity:.6}[hidden]{display:none!important}
+</style>
+<main>
+<a href="/">Lihat katalog</a>
+<h1>Admin katalog</h1>
+<form id="login">
+<label>Email <input name="email" type="email" autocomplete="username" required></label>
+<label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+<button>Masuk</button>
+</form>
+<form id="upload" hidden>
+<label>Nama produk <input name="product" maxlength="160" required></label>
+<label>Gambar produk <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+<fieldset id="links" style="border:1px solid #765050;border-radius:.65rem;padding:1rem;display:grid;gap:.8rem"><legend>Link produk</legend><div class="link-row"><input name="link" type="url" placeholder="https://" required><input name="caption" maxlength="80" placeholder="Caption link, misalnya Beli di Shopee" required></div><button type="button" id="addLink" style="background:#765050;color:#fffaf0">+ Tambah link lain</button></fieldset>
+<label>Kategori <select name="category" id="category"><option>Clothing</option><option>Beauty</option><option>Home</option></select></label>
+<div style="display:flex;gap:.5rem"><input id="newCategory" placeholder="Nama kategori baru"><button type="button" id="saveCategory" style="width:auto;padding:.7rem 1rem">Tambah kategori</button></div>
+<button>Terbitkan ke katalog</button>
+<button type="button" id="logout">Keluar</button>
+</form>
+<p id="status" role="status"></p>
+<section id="catalog" hidden><h2>Daftar katalog</h2><div id="catalogList"></div></section>
+</main>
+<script type="module">
+import { request, storage } from './supabase.js';
+const login = document.querySelector('#login');
+const upload = document.querySelector('#upload');
+const status = document.querySelector('#status');
+const category = document.querySelector('#category');
+const categoryStore = 'wore_categories';
+const catalog = document.querySelector('#catalog');
+const catalogList = document.querySelector('#catalogList');
+let token;
+const savedCategories = JSON.parse(localStorage.getItem(categoryStore) || '[]');
+for (const name of savedCategories) if (![...category.options].some(o => o.value === name)) category.add(new Option(name, name));
+document.querySelector('#saveCategory').addEventListener('click', () => { const input = document.querySelector('#newCategory'); const name = input.value.trim(); if (!name) return; if (![...category.options].some(o => o.value.toLowerCase() === name.toLowerCase())) { category.add(new Option(name, name)); const all = [...new Set([...savedCategories, name])]; localStorage.setItem(categoryStore, JSON.stringify(all)); } category.value = name; input.value = ''; });
+document.querySelector('#addLink').addEventListener('click', () => { const row = document.createElement('div'); row.className = 'link-row'; row.innerHTML = '<input name="link" type="url" placeholder="https://" required><input name="caption" maxlength="80" placeholder="Caption link" required><button type="button" class="remove-link" style="width:auto;background:#765050;color:#fffaf0">Hapus</button>'; row.querySelector('.remove-link').onclick = () => row.remove(); document.querySelector('#links').insertBefore(row, document.querySelector('#addLink')); });
+
+login.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = login.querySelector('button');
+  button.disabled = true;
+  status.textContent = 'Sedang masuk…';
+  try {
+    const form = new FormData(login);
+    const session = await request('/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      json: { email: form.get('email').trim(), password: form.get('password') }
+    });
+    if (session.user.email?.toLowerCase() !== 'emaacyntia@gmail.com') throw new Error();
+    token = session.access_token;
+    login.hidden = true;
+    upload.hidden = false;
+    catalog.hidden = false;
+    await loadCatalog();
+    status.textContent = '';
+  } catch {
+    status.textContent = 'Gagal masuk. Periksa email dan password admin.';
+  } finally {
+    login.elements.password.value = '';
+    button.disabled = false;
+  }
+});
+
+
+async function loadCatalog() {
+  catalogList.textContent = 'Memuat katalog…';
+  try {
+    const items = await request('/rest/v1/links?select=id,name,category,image_url&order=created_at.desc', { token });
+    catalogList.replaceChildren();
+    if (!items.length) { catalogList.textContent = 'Belum ada katalog.'; return; }
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.style = 'display:flex;align-items:center;gap:.7rem;border:1px solid #765050;border-radius:.65rem;padding:.6rem;margin:.5rem 0';
+      const image = document.createElement('img'); image.src = item.image_url; image.alt = ''; image.style = 'width:52px;height:52px;object-fit:cover;border-radius:.4rem';
+      const text = document.createElement('div'); text.style = 'flex:1'; text.textContent = item.name + ' · ' + item.category;
+      const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Hapus'; remove.style = 'width:auto;background:#b33;color:white;padding:.55rem .8rem';
+      remove.onclick = async () => {
+        if (!confirm('Hapus katalog ini?')) return;
+        remove.disabled = true;
+        try {
+          await request('/rest/v1/links?id=eq.' + encodeURIComponent(item.id), { method: 'DELETE', token });
+          const marker = '/object/public/product-images/';
+          if (item.image_url.includes(marker)) {
+            const path = item.image_url.split(marker)[1];
+            await request('/storage/v1/object/product-images/' + path, { method: 'DELETE', token });
+          }
+          row.remove();
+          if (!catalogList.children.length) catalogList.textContent = 'Belum ada katalog.';
+          status.textContent = 'Katalog berhasil dihapus.';
+        } catch { remove.disabled = false; status.textContent = 'Katalog gagal dihapus.'; }
+      };
+      row.append(image, text, remove); catalogList.append(row);
+    }
+  } catch { catalogList.textContent = 'Katalog gagal dimuat.'; }
+}
+
+upload.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!token) return;
+  const form = new FormData(upload);
+  const image = form.get('photo');
+  const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  const extension = extensions[image.type];
+  const linkInputs = [...upload.querySelectorAll('input[name="link"]')];
+  const captionInputs = [...upload.querySelectorAll('input[name="caption"]')];
+  let links = [];
+  try { links = linkInputs.map((input, i) => { const url = new URL(input.value); if (!['http:', 'https:'].includes(url.protocol)) throw new Error('bad link'); return { url: url.href, caption: captionInputs[i].value.trim() || 'Buka link' }; }); } catch { status.textContent = 'Pastikan semua link menggunakan alamat HTTP(S) yang benar.'; return; }
+  const name = form.get('product').trim();
+  if (!extension || !image.size || image.size > 5 * 1024 * 1024 || !name || !links.length || links.some(link => !link.url)) {
+    status.textContent = 'Isi nama dan link HTTP(S). Pilih foto JPG, PNG, atau WebP maksimal 5 MB.';
+    return;
+  }
+  const button = upload.querySelector('button');
+  const logout = document.querySelector('#logout');
+  button.disabled = logout.disabled = true;
+  status.textContent = 'Sedang menerbitkan…';
+  const path = crypto.randomUUID() + '.' + extension;
+  try {
+    await request('/storage/v1/object/product-images/' + path, {
+      method: 'POST', token, body: image, headers: { 'Content-Type': image.type }
+    });
+    await request('/rest/v1/links', {
+      method: 'POST', token,
+      json: { name, category: form.get('category'), image_url: storage + '/object/public/product-images/' + path, product_url: JSON.stringify(links) }
+    });
+    upload.reset();
+    status.textContent = 'Produk sudah terbit di katalog.';
+    await loadCatalog();
+  } catch {
+    status.textContent = 'Gagal menerbitkan. Pastikan aturan akses Supabase sudah diperbarui dan coba masuk kembali.';
+  } finally {
+    button.disabled = logout.disabled = false;
+  }
+});
+
+document.querySelector('#logout').addEventListener('click', () => {
+  token = undefined;
+  upload.reset();
+  upload.hidden = true;
+  login.hidden = false;
+  status.textContent = 'Anda sudah keluar.';
+});
+</script>
+</html>
