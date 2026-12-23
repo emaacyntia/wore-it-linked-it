@@ -20,7 +20,7 @@ a{color:#c6df62}form,label{display:grid;gap:.65rem}form{gap:1rem}.link-row{displ
 <label>Gambar produk <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
 <fieldset id="links" style="border:1px solid #765050;border-radius:.65rem;padding:1rem;display:grid;gap:.8rem"><legend>Link produk</legend><div class="link-row"><input name="link" type="url" placeholder="https://" required><input name="caption" maxlength="80" placeholder="Caption link, misalnya Beli di Shopee" required></div><button type="button" id="addLink" style="background:#765050;color:#fffaf0">+ Tambah link lain</button></fieldset>
 <label>Kategori <select name="category" id="category"><option>Clothing</option><option>Beauty</option><option>Home</option></select></label>
-<div style="display:flex;gap:.5rem"><input id="newCategory" placeholder="Nama kategori baru"><button type="button" id="saveCategory" style="width:auto;padding:.7rem 1rem">Tambah kategori</button></div>
+<div style="display:flex;gap:.5rem"><input id="newCategory" placeholder="Nama kategori baru"><button type="button" id="saveCategory" style="width:auto;padding:.7rem 1rem">Tambah kategori</button></div><button type="button" id="deleteCategory" style="background:#b33;color:#fff">Hapus kategori yang dipilih</button>
 <button>Terbitkan ke katalog</button>
 <button type="button" id="logout">Keluar</button>
 </form>
@@ -39,6 +39,18 @@ const catalogList = document.querySelector('#catalogList');
 let token;
 const savedCategories = JSON.parse(localStorage.getItem(categoryStore) || '[]');
 for (const name of savedCategories) if (![...category.options].some(o => o.value === name)) category.add(new Option(name, name));
+document.querySelector('#deleteCategory').addEventListener('click', () => {
+  const name = category.value;
+  if (!name) return;
+  if (!confirm('Hapus kategori ' + name + ' dari pilihan?')) return;
+  const option = [...category.options].find(o => o.value === name);
+  if (option) option.remove();
+  const index = savedCategories.indexOf(name);
+  if (index >= 0) savedCategories.splice(index, 1);
+  localStorage.setItem(categoryStore, JSON.stringify(savedCategories));
+  category.selectedIndex = 0;
+  status.textContent = 'Kategori berhasil dihapus dari pilihan.';
+});
 document.querySelector('#saveCategory').addEventListener('click', () => { const input = document.querySelector('#newCategory'); const name = input.value.trim(); if (!name) return; if (![...category.options].some(o => o.value.toLowerCase() === name.toLowerCase())) { category.add(new Option(name, name)); const all = [...new Set([...savedCategories, name])]; localStorage.setItem(categoryStore, JSON.stringify(all)); } category.value = name; input.value = ''; });
 document.querySelector('#addLink').addEventListener('click', () => { const row = document.createElement('div'); row.className = 'link-row'; row.innerHTML = '<input name="link" type="url" placeholder="https://" required><input name="caption" maxlength="80" placeholder="Caption link" required><button type="button" class="remove-link" style="width:auto;background:#765050;color:#fffaf0">Hapus</button>'; row.querySelector('.remove-link').onclick = () => row.remove(); document.querySelector('#links').insertBefore(row, document.querySelector('#addLink')); });
 
