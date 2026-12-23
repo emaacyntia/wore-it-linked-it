@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wore it, linked it</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#fffaf0;--muted:#e7d9cb;--paper:#512b2b;--cream:#c6df62;--accent:#c6df62;--line:#765050;--white:#fffdf8}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}a{text-decoration:none;color:inherit}
+    .wrap{max-width:1180px;margin:auto;padding:0 28px}.nav{height:86px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font-family:'Playfair Display',serif;font-size:24px;letter-spacing:-.6px}.brand em{color:var(--accent);font-style:normal}.navlinks{display:flex;gap:28px;font-size:13px;color:var(--muted)}.navlinks a:hover{color:var(--ink)}.add-top{border:1px solid var(--ink);border-radius:30px;padding:11px 18px;font-size:13px;font-weight:600;background:transparent;cursor:pointer}
+    .hero{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;padding:72px 0 64px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2.4px;color:var(--accent);font-weight:700}.hero h1{font-family:'Playfair Display',serif;font-size:clamp(46px,6vw,78px);line-height:.98;letter-spacing:-3px;margin:17px 0 23px;max-width:560px}.hero h1 span{font-style:italic;color:var(--accent)}.hero p{font-size:16px;line-height:1.65;color:var(--muted);max-width:440px;margin-bottom:30px}.cta{display:inline-flex;background:var(--accent);color:#512b2b;border-radius:28px;padding:14px 21px;font-size:13px;font-weight:600}.hero-art{height:420px;border-radius:200px 200px 14px 14px;background:url('hero-replacement.jpeg') center/cover;position:relative}.hero-art:after{display:none}
+    .section-head{display:flex;justify-content:space-between;align-items:end;margin:15px 0 22px}.section-head h2{font-family:'Playfair Display',serif;font-size:30px;margin:0}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:transparent;border-radius:20px;padding:8px 14px;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}.tab.active,.tab:hover{background:var(--ink);border-color:var(--ink);color:#fff}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding-bottom:75px}.card{background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .2s,box-shadow .2s}.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px #512b2b18}.photo{height:286px;position:relative;background:#eee center/cover}.tag{position:absolute;top:13px;left:13px;background:var(--paper);padding:7px 10px;border-radius:20px;font-size:10px;text-transform:uppercase;letter-spacing:1px}.card-body{padding:17px}.card h3{font-family:'Playfair Display',serif;font-size:20px;margin:0 0 6px}.card p{margin:0;color:var(--muted);font-size:12px}.links{display:flex;flex-wrap:wrap;gap:8px}.card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:18px}.price{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}.shop{background:var(--cream);border:0;border-radius:20px;padding:9px 13px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}.shop:hover{background:var(--accent);color:var(--ink)}.copy{border:0;background:none;color:var(--muted);font-size:11px;cursor:pointer;margin-left:6px}
+    .footer{border-top:1px solid var(--line);padding:25px 0 40px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between}.modal{position:fixed;inset:0;background:#1c1b1980;display:none;align-items:center;justify-content:center;padding:20px;z-index:4}.modal.open{display:flex}.modal-box{background:var(--white);border-radius:18px;padding:26px;max-width:480px;width:100%;position:relative}.modal-box h2{font-family:'Playfair Display',serif;margin:0 0 5px;font-size:28px}.modal-box p{color:var(--muted);font-size:13px;margin:0 0 20px}.close{position:absolute;right:18px;top:15px;border:0;background:none;font-size:25px;cursor:pointer}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700}.field input,.field select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:13px}.submit{width:100%;border:0;border-radius:24px;background:var(--accent);color:var(--ink);padding:13px;font:inherit;font-weight:700;margin-top:8px;cursor:pointer}.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:50px}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:#512b2b;padding:11px 16px;border-radius:24px;font-size:12px;opacity:0;transition:.25s;z-index:6}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(max-width:760px){.wrap{padding:0 18px}.navlinks{display:none}.hero{grid-template-columns:1fr;padding:48px 0 42px;gap:35px}.hero h1{font-size:54px}.hero-art{height:330px}.section-head{display:block}.tabs{margin-top:18px}.grid{grid-template-columns:1fr 1fr}.photo{height:210px}.footer{display:block}.footer span{display:block;margin-top:8px}}@media(max-width:480px){.grid{grid-template-columns:1fr}.photo{height:280px}}
+  .card{color:#512b2b}.tag{color:#fffaf0}.card-bottom{gap:12px;justify-content:flex-start}.shop{color:#512b2b}.hero-art{background-color:#67403d}.hero-art:after{display:none}.tab.active,.tab:hover{background:var(--accent);color:#512b2b}.photo img{width:100%;height:100%;object-fit:cover} [hidden]{display:none!important}</style>
+</head>
+<body>
+  <header class="wrap nav"><a class="brand" href="#top">wore it, <em>linked it</em></a><nav class="navlinks"><a href="#shop">shop the edit</a><a href="#about">about</a></nav></header>
+  <main id="top" class="wrap">
+    <section class="hero"><div><div class="eyebrow">selected good stuffs</div><h1>things we wore,<br><span>links we love.</span></h1><p>A personal edit of pieces we reach for on repeat. Browse the finds, save your favourites, and shop them through the links below.</p><a class="cta" href="#shop">Browse the catalog <span style="margin-left:10px">↗</span></a></div><div class="hero-art" aria-label="Fashion editorial image"></div></section>
+    <section id="shop"><div class="section-head"><h2>freshly dropped collection</h2><div class="tabs" id="tabs"><button class="tab active" data-cat="All">All</button><button class="tab" data-cat="Clothing">Clothing</button><button class="tab" data-cat="Beauty">Beauty</button><button class="tab" data-cat="Home">Home</button></div></div><p id="status" role="status">Loading collection…</p><div class="grid" id="grid"></div></section>
+    <section id="about" style="padding:5px 0 70px;max-width:570px"><div class="eyebrow">why this page exists</div><h2 style="font-family:'Playfair Display',serif;font-size:31px;margin:10px 0">A little corner for good things.</h2><p style="color:var(--muted);line-height:1.65;font-size:14px">A curated collection of pieces, places, and everyday finds. browse the catalogue and open the links for checkout things!</p></section>
+  </main><footer class="wrap footer"><b>wore it, linked it</b><span>a curated stuffs, for everyday lifestyle</span></footer>
+<script type="module">
+import { request, storage } from './supabase.js';
+const grid = document.querySelector('#grid');
+const status = document.querySelector('#status');
+let items = [];
+let selected = 'All';
+function render() {
+  grid.replaceChildren();
+  const visible = items.filter(item => selected === 'All' || item.category === selected);
+  status.textContent = visible.length ? '' : 'No items in this collection yet.';
+  for (const item of visible) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML = '<div class="photo"><img loading="lazy" alt=""><span class="tag"></span></div><div class="card-body"><h3></h3><div class="card-bottom"><div class="links"></div></div></div>';
+    card.querySelector('h3').textContent = item.name;
+    card.querySelector('.tag').textContent = item.category;
+    if (item.image_url.startsWith(storage + '/object/public/product-images/')) card.querySelector('img').src = item.image_url;
+    let links;
+    try { links = JSON.parse(item.product_url); if (!Array.isArray(links)) throw new Error(); } catch { links = [{ url: item.product_url, caption: 'Shop link' }]; }
+    const linksBox = card.querySelector('.links');
+    for (const link of links) { try { const url = new URL(link.url); if (!['http:', 'https:'].includes(url.protocol)) continue; const a = document.createElement('a'); a.className = 'shop'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.href = url.href; a.textContent = link.caption || 'Shop link'; linksBox.append(a); } catch {} }
+    if (!linksBox.children.length) linksBox.remove();
+    grid.append(card);
+  }
+}
+document.querySelectorAll('.tab').forEach(button => button.addEventListener('click', () => {
+  selected = button.dataset.cat;
+  document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
+  render();
+}));
+try {
+  items = await request('/rest/v1/links?select=name,category,image_url,product_url&order=created_at.desc');
+  render();
+} catch { status.textContent = 'Could not load the collection. Refresh to try again.'; }
+</script></body></html>
